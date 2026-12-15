@@ -1,0 +1,24 @@
+services:
+  axis-oauth2-proxy:
+    build: .
+    container_name: axis-oauth2-proxy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  axis-org-browser:
+    build: ./browser
+    container_name: axis-org-browser
+    ports:
+      - "8081:8081"
+    environment:
+      - OAUTH_PROXY_URL=http://axis-oauth2-proxy:8080
+      # Optional override; otherwise the key is read from the mounted volume:
+      # - OAUTH_PROXY_API_KEY=acc_...
+    volumes:
+      - ./data:/proxy-data:ro        # read-only: browser picks up the proxy's API key automatically
+    depends_on:
+      - axis-oauth2-proxy
+    restart: unless-stopped
